@@ -159,4 +159,39 @@ function doPost(e) {
   } catch (err) {
     return ContentService.createTextOutput("Error").setMimeType(ContentService.MimeType.TEXT);
   }
+}// كود الربط النهائي الخاص بـ AUTO ZONE
+var ss = SpreadsheetApp.openById("1Pr1-ibncJ_TXEin4QE-kBR2wbJxWNjpK9AdNcV64uYs");
+
+function doGet() {
+  try {
+    var sheet = ss.getSheets()[0]; 
+    var data = sheet.getDataRange().getValues();
+    var products = [];
+    
+    // بيبدأ من الصف التاني عشان يتخطى العناوين
+    for (var i = 1; i < data.length; i++) {
+      if(data[i][0]) { // لو الخلية مش فاضية
+        products.push({
+          name: data[i][0].toString(),
+          price: data[i][1].toString(),
+          img: data[i][2] ? data[i][2].toString() : ""
+        });
+      }
+    }
+    
+    return ContentService.createTextOutput(JSON.stringify(products))
+      .setMimeType(ContentService.MimeType.JSON);
+      
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({"error": error.message}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// الجزء ده عشان لو حبيت تسجل طلبات في الشيت مستقبلاً
+function doPost(e) {
+  var sheet = ss.getSheetByName("الطلبات") || ss.insertSheet("الطلبات");
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([new Date(), data.productName]);
+  return ContentService.createTextOutput("Success");
 }
